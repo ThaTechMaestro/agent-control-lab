@@ -1,0 +1,4 @@
+eth-account>=0.13.0
+eth-utils>=4.0.0
+httpx>=0.28.1
+python-dotenv>=1.0.1
