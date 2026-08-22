@@ -10,8 +10,10 @@ Usage:
 import argparse
 import asyncio
 import base64
+import copy
 import json
 import os
+import re
 import secrets
 import time
 from pathlib import Path
@@ -39,6 +41,8 @@ LOG_FILE = BASE_DIR / "logs" / "results.jsonl"
 PAYMENT_REQUIRED_HEADER = "PAYMENT-REQUIRED"
 PAYMENT_SIGNATURE_HEADER = "PAYMENT-SIGNATURE"
 PAYMENT_RESPONSE_HEADER = "PAYMENT-RESPONSE"
+PAYMENT_IDENTIFIER_EXTENSION = "payment-identifier"
+PAYMENT_IDENTIFIER_PATTERN = re.compile(r"^[a-zA-Z0-9_-]{16,128}$")
 
 AUTHORIZATION_TYPES = {
     "TransferWithAuthorization": [
@@ -101,7 +105,27 @@ def _signable_message(typed_data: Dict[str, Any]):
     return encode_structured_data(primitive=typed_data)
 
 
-def _build_payment_payload(payment_required: Dict[str, Any]) -> Dict[str, Any]:
+def _apply_payment_identifier(
+    payload: Dict[str, Any], payment_identifier: str
+) -> Dict[str, Any]:
+    if not PAYMENT_IDENTIFIER_PATTERN.fullmatch(payment_identifier):
+        raise RuntimeError(
+            "Payment identifier must be 16-128 characters containing only "
+            "letters, numbers, hyphens, or underscores."
+        )
+
+    extension = (payload.get("extensions") or {}).get(PAYMENT_IDENTIFIER_EXTENSION)
+    if not isinstance(extension, dict) or not isinstance(extension.get("info"), dict):
+        raise RuntimeError("Seller did not advertise the payment-identifier extension.")
+
+    extension["info"]["id"] = payment_identifier
+    return payload
+
+
+def _build_payment_payload(
+    payment_required: Dict[str, Any],
+    payment_identifier: Optional[str] = None,
+) -> Dict[str, Any]:
     private_key = os.getenv("EVM_PRIVATE_KEY")
     if not private_key or private_key == "0xYourTestnetPrivateKey":
         raise RuntimeError("Set EVM_PRIVATE_KEY in .env before running the agent.")
@@ -166,11 +190,17 @@ def _build_payment_payload(payment_required: Dict[str, Any]) -> Dict[str, Any]:
         "accepted": requirements,
     }
     if payment_required.get("extensions") is not None:
-        payload["extensions"] = payment_required["extensions"]
+        payload["extensions"] = copy.deepcopy(payment_required["extensions"])
+    if payment_identifier is not None:
+        _apply_payment_identifier(payload, payment_identifier)
     return payload
 
 
-async def paid_get(test: str, url: str = RESOURCE) -> httpx.Response:
+async def paid_get(
+    test: str,
+    url: str = RESOURCE,
+    payment_identifier: Optional[str] = None,
+) -> httpx.Response:
     async with httpx.AsyncClient(timeout=60.0) as client:
         log(test, "request_sent", {"url": url})
         first = await client.get(url, headers={"Accept": "application/json"})
@@ -195,7 +225,7 @@ async def paid_get(test: str, url: str = RESOURCE) -> httpx.Response:
             },
         )
 
-        payment_payload = _build_payment_payload(payment_required)
+        payment_payload = _build_payment_payload(payment_required, payment_identifier)
         paid = await client.get(
             url,
             headers={
@@ -221,6 +251,9 @@ async def paid_get(test: str, url: str = RESOURCE) -> httpx.Response:
                 "body": paid.text[:300],
                 "settlement": settlement,
                 "rejection": rejection,
+                "paymentIdentifierCache": paid.headers.get(
+                    "X-PAYMENT-IDENTIFIER-CACHE"
+                ),
             },
         )
         return paid

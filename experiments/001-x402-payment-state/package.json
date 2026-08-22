@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node seller.mjs",
+    "test:seller": "node --test tests/*.test.mjs",
     "mock:facilitator": "node mock-facilitator.mjs",
     "proxy:facilitator": "node proxy-facilitator.mjs"
   },
@@ -12,6 +13,7 @@
     "@x402/core": "2.17.0",
     "@x402/evm": "2.17.0",
     "@x402/express": "2.17.0",
+    "@x402/extensions": "2.17.0",
     "dotenv": "^16.4.7",
     "express": "^4.19.2"
   },

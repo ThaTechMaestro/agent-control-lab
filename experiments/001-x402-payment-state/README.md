@@ -42,9 +42,47 @@ $0.001 USDC
 | Crash and retry | Reproduced | Buyer agent paid twice for the same resource after simulated restart. |
 | Settlement confirmation loss | Reproduced | Upstream settlement succeeded while seller and buyer agent saw failed local state. |
 
+## Retry Control Evaluation
+
+The x402 `payment-identifier` extension from `@x402/extensions` was evaluated
+against the crash-and-retry scenario. The buyer persisted one identifier before
+payment, then reused it from a fresh process without a recorded settlement or
+resource outcome.
+
+A follow-up bound the identifier to normalized payment terms, HTTP method, and
+resource path. Reusing it for a different resource request returned `409
+Conflict` before another settlement path.
+
+Observed result:
+
+```txt
+first process -> payment settles -> seller retains paid response
+fresh process -> reuses Payment-Identifier -> seller cache hit
+-> original response returned -> no second settlement path
+
+same Payment-Identifier + different request -> 409 Conflict
+```
+
+In these runs, retry coordination was enforced by seller-side middleware. It
+depended on buyer identifier persistence, request equivalence, and retained
+seller state. After cache expiry, normal payment processing resumes.
+
+| Identifier | Owner | Purpose |
+| --- | --- | --- |
+| `purchase_id` | Buyer only | Locates the buyer's logical purchase record; never sent to the seller. |
+| Payment-Identifier | Buyer and seller | Connects retries to one paid request. |
+| Authorization nonce | Payment rail | Identifies one signed transfer authorization. |
+| Transaction hash | Chain | Identifies one settled transaction. |
+
+The seller binds Payment-Identifier to a request fingerprint and uses that pair
+as its cache authority.
+
 ## Files
 
 - `agent.py`: Python buyer agent and test runner
+- `payment_identifier.py`: two-process Payment-Identifier evaluation
+- `payment_identifier_cache.mjs`: request fingerprint and retained-response cache
+- `tests/`: focused buyer and seller control tests
 - `seller.mjs`: Express seller behind `@x402/express`
 - `mock-facilitator.mjs`: baseline unavailable facilitator
 - `proxy-facilitator.mjs`: forwards to the real facilitator, then withholds successful settlement confirmation for scenario 3
@@ -57,5 +95,7 @@ $0.001 USDC
 x402 open standard: [x402: An Open Standard for Internet-Native Payments](https://x402.org/x402-an-open-standard-for-internet-native-payments/)
 
 x402 repository: [x402-foundation/x402](https://github.com/x402-foundation/x402)
+
+x402 Payment-Identifier: [Extension documentation](https://docs.x402.org/extensions/payment-identifier)
 
 Circle testnet faucet: [faucet.circle.com](https://faucet.circle.com/)

@@ -77,6 +77,56 @@ The proxy forwards `/supported`, `/verify`, and `/settle` to the real
 facilitator. If upstream settlement succeeds, the proxy returns `502` to the
 seller instead of forwarding the settlement confirmation.
 
+## Run Payment-Identifier Evaluation
+
+Terminal 1:
+
+```bash
+PAYMENT_IDENTIFIER_ENABLED=true npm start
+```
+
+Terminal 2, first buyer process:
+
+```bash
+python payment_identifier.py \
+  --phase pay-without-persisting-result \
+  --purchase-id payment-id-smoke-001
+```
+
+`--purchase-id` names the buyer's local purchase record. The script generates
+and persists a separate x402 Payment-Identifier inside that record; only the
+Payment-Identifier is sent to the seller.
+
+Terminal 2, fresh buyer process:
+
+```bash
+python payment_identifier.py \
+  --phase retry \
+  --purchase-id payment-id-smoke-001
+```
+
+Expected result: `PASS`, one settlement, and
+`X-PAYMENT-IDENTIFIER-CACHE: HIT`. Keep the seller running between phases; the
+evaluation uses an in-memory seller cache. Use a new purchase ID for each run.
+
+Before the cache expires, reuse the same purchase ID for a conflicting request:
+
+```bash
+python payment_identifier.py \
+  --phase retry-with-conflicting-request \
+  --purchase-id payment-id-smoke-001
+```
+
+Expected result: `PASS` with `409 Conflict` before another settlement path.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py'
+npm run test:seller
+node --check seller.mjs
+```
+
 ## Logs
 
 Runtime logs are written to `logs/` and are ignored by git.
