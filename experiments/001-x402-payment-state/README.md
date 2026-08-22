@@ -44,7 +44,8 @@ $0.001 USDC
 
 ## Retry Control Evaluation
 
-x402 Payment-Identifier was evaluated against the crash-and-retry scenario.
+The x402 `payment-identifier` extension from `@x402/extensions` was evaluated
+against the crash-and-retry scenario.
 The buyer persisted one identifier before payment, then reused it from a fresh
 process after deliberately leaving the purchase record without the settlement
 or resource outcome. Experimental JSONL remained available as evidence but was
@@ -75,6 +76,19 @@ Payment-Identifier -> logical request and retries
 authorization nonce -> signed transfer authorization
 transaction hash    -> settled onchain transaction
 ```
+
+The evaluation also uses a buyer-local `purchase_id`. It is not part of x402
+and is never sent to the seller. It locates a durable buyer record containing:
+
+```txt
+purchase_id       -> buyer's logical purchase
+resource          -> requested endpoint
+payment_identifier -> x402 retry identity sent to the seller
+```
+
+The seller sees the Payment-Identifier, binds it to a request fingerprint, and
+uses that pair as its cache authority. It does not receive the buyer's
+`purchase_id`.
 
 ## Files
 

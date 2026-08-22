@@ -93,6 +93,10 @@ python payment_identifier.py \
   --purchase-id payment-id-smoke-001
 ```
 
+`--purchase-id` names the buyer's local purchase record. The script generates
+and persists a separate x402 Payment-Identifier inside that record; only the
+Payment-Identifier is sent to the seller.
+
 Terminal 2, fresh buyer process:
 
 ```bash

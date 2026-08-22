@@ -66,6 +66,10 @@ Evidence:
 Interpretation: the observed retry behavior required buyer-held identity and
 seller-side enforcement before another settlement.
 
+The local `purchase_id` and x402 Payment-Identifier are separate. The buyer
+uses `purchase_id` to recover its durable record; only the Payment-Identifier is
+sent through the extension and used by seller-side retry enforcement.
+
 Request binding was evaluated separately. The initial request settled, then the
 same Payment-Identifier was reused for `/resource?variant=conflict`. Seller-side
 middleware returned `409 Conflict` before another settlement path.
