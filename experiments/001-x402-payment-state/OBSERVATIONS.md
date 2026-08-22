@@ -46,14 +46,36 @@ Observed pattern:
 settled payment without delivery resolution
 ```
 
+## Control Evaluation: x402 Payment-Identifier
+
+Observation: the first buyer process persisted a Payment-Identifier, paid, and
+left its purchase record without the settlement or resource outcome. A fresh
+process reused the identifier without consulting the experimental JSONL. The
+seller returned the retained paid response with the original transaction and
+did not enter another settlement path.
+
+Evidence:
+
+- purchase ID: `x402-id-live-20260822-001`
+- Payment-Identifier: `pay_71f785adbb008eb6541575a3be884ba5`
+- settlement transaction: [Base Sepolia transaction
+  `0x37d5...0d3d71`](https://sepolia.basescan.org/tx/0x37d5b354aeae1e757767c0896a33d8d1d82103cae8c5f1892f6adbc6580d3d71)
+- retry response: `200` with `X-PAYMENT-IDENTIFIER-CACHE: HIT`
+- Base Sepolia receipt: one successful transfer of `1000` atomic USDC units
+
+Interpretation: the observed retry behavior required buyer-held identity and
+seller-side enforcement before another settlement.
+
+Boundary: the harness evaluates the same-identifier, same-request path. Its
+minimal seller cache does not implement request fingerprint conflicts. Cache
+loss, expiry, concurrency, and failure before cache insertion were not tested.
+
 ## Summary
 
-Successful payment does not by itself establish complete purchase state.
+Successful payment did not establish complete purchase state in the baseline
+flow. The buyer still needed purchase permission, retry identity, settlement
+evidence, delivery state, and resolution after ambiguous failure.
 
-A buyer agent purchase flow still has to account for:
-
-- purchase permission
-- retry identity
-- settlement evidence
-- delivery state
-- resolution after ambiguous failure
+Payment-Identifier changed the duplicate-payment outcome under a narrower set
+of conditions: stable buyer-held identity, an equivalent request, and retained
+seller state.
