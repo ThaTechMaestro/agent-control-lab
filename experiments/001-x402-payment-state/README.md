@@ -45,11 +45,9 @@ $0.001 USDC
 ## Retry Control Evaluation
 
 The x402 `payment-identifier` extension from `@x402/extensions` was evaluated
-against the crash-and-retry scenario.
-The buyer persisted one identifier before payment, then reused it from a fresh
-process after deliberately leaving the purchase record without the settlement
-or resource outcome. Experimental JSONL remained available as evidence but was
-not used by the retry.
+against the crash-and-retry scenario. The buyer persisted one identifier before
+payment, then reused it from a fresh process without a recorded settlement or
+resource outcome.
 
 A follow-up bound the identifier to normalized payment terms, HTTP method, and
 resource path. Reusing it for a different resource request returned `409
@@ -69,26 +67,15 @@ In these runs, retry coordination was enforced by seller-side middleware. It
 depended on buyer identifier persistence, request equivalence, and retained
 seller state. After cache expiry, normal payment processing resumes.
 
-The flow contains three distinct identifiers:
+| Identifier | Owner | Purpose |
+| --- | --- | --- |
+| `purchase_id` | Buyer only | Locates the buyer's logical purchase record; never sent to the seller. |
+| Payment-Identifier | Buyer and seller | Connects retries to one paid request. |
+| Authorization nonce | Payment rail | Identifies one signed transfer authorization. |
+| Transaction hash | Chain | Identifies one settled transaction. |
 
-```txt
-Payment-Identifier -> logical request and retries
-authorization nonce -> signed transfer authorization
-transaction hash    -> settled onchain transaction
-```
-
-The evaluation also uses a buyer-local `purchase_id`. It is not part of x402
-and is never sent to the seller. It locates a durable buyer record containing:
-
-```txt
-purchase_id       -> buyer's logical purchase
-resource          -> requested endpoint
-payment_identifier -> x402 retry identity sent to the seller
-```
-
-The seller sees the Payment-Identifier, binds it to a request fingerprint, and
-uses that pair as its cache authority. It does not receive the buyer's
-`purchase_id`.
+The seller binds Payment-Identifier to a request fingerprint and uses that pair
+as its cache authority.
 
 ## Files
 

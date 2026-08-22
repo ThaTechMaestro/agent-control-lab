@@ -54,7 +54,7 @@ process reused the identifier without consulting the experimental JSONL. The
 seller returned the retained paid response with the original transaction and
 did not enter another settlement path.
 
-Evidence:
+Retry recovery evidence:
 
 - purchase ID: `x402-id-live-20260822-001`
 - Payment-Identifier: `pay_71f785adbb008eb6541575a3be884ba5`
@@ -74,7 +74,7 @@ Request binding was evaluated separately. The initial request settled, then the
 same Payment-Identifier was reused for `/resource?variant=conflict`. Seller-side
 middleware returned `409 Conflict` before another settlement path.
 
-Evidence:
+Request-binding evidence:
 
 - purchase ID: `x402-binding-live-20260822-003`
 - original settlement transaction: [Base Sepolia transaction
@@ -97,7 +97,3 @@ evidence, delivery state, and resolution after ambiguous failure.
 Payment-Identifier changed the duplicate-payment outcome under a narrower set
 of conditions: stable buyer-held identity, an equivalent request, and retained
 seller state.
-
-Payment-Identifier identifies the logical retry. It is distinct from the
-authorization nonce for one signed transfer and the transaction hash produced
-by settlement.
