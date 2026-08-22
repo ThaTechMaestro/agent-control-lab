@@ -14,6 +14,10 @@ import {
   extractPaymentIdentifier,
   paymentIdentifierResourceServerExtension,
 } from "@x402/extensions/payment-identifier";
+import {
+  fingerprintPaymentRequest,
+  PaymentIdentifierCache,
+} from "./payment_identifier_cache.mjs";
 
 const app = express();
 
@@ -44,18 +48,26 @@ if (PAYMENT_IDENTIFIER_ENABLED) {
   resourceServer.registerExtension(paymentIdentifierResourceServerExtension);
 }
 
-// Experiment-only cache for the same-identifier, same-request path. It is not
-// a production implementation: request fingerprints, concurrency, durability,
-// and cross-instance coordination are intentionally outside this evaluation.
-const paymentIdentifierCache = new Map();
+const paymentIdentifierCache = new PaymentIdentifierCache({
+  ttlMs: PAYMENT_IDENTIFIER_CACHE_TTL_MS,
+});
 
-function paymentIdentifierFromRequest(req) {
+function paymentIdentifierContextFromRequest(req) {
   const encodedPayload = req.get("PAYMENT-SIGNATURE") || req.get("X-PAYMENT");
   if (!encodedPayload) return null;
 
   try {
     const payload = JSON.parse(Buffer.from(encodedPayload, "base64").toString("utf8"));
-    return extractPaymentIdentifier(payload);
+    const paymentId = extractPaymentIdentifier(payload);
+    if (!paymentId) return null;
+    return {
+      paymentId,
+      fingerprint: fingerprintPaymentRequest({
+        method: req.method,
+        resource: req.originalUrl,
+        paymentPayload: payload,
+      }),
+    };
   } catch {
     return null;
   }
@@ -66,11 +78,24 @@ function paymentIdentifierCacheMiddleware(req, res, next) {
     return next();
   }
 
-  const paymentId = paymentIdentifierFromRequest(req);
-  if (!paymentId) return next();
+  const context = paymentIdentifierContextFromRequest(req);
+  if (!context) return next();
 
-  const cached = paymentIdentifierCache.get(paymentId);
-  if (cached && Date.now() - cached.cachedAt < PAYMENT_IDENTIFIER_CACHE_TTL_MS) {
+  const { paymentId, fingerprint } = context;
+  const lookup = paymentIdentifierCache.lookup(paymentId, fingerprint);
+
+  if (lookup.outcome === "conflict") {
+    console.log(
+      JSON.stringify({
+        event: "payment_identifier_conflict",
+        paymentIdentifier: paymentId,
+      }),
+    );
+    return res.status(409).json({ error: "payment_identifier_conflict" });
+  }
+
+  if (lookup.outcome === "hit") {
+    const cached = lookup.response;
     console.log(
       JSON.stringify({
         event: "payment_identifier_cache_hit",
@@ -85,8 +110,6 @@ function paymentIdentifierCacheMiddleware(req, res, next) {
     return res.end(cached.body);
   }
 
-  if (cached) paymentIdentifierCache.delete(paymentId);
-
   const originalEnd = res.end.bind(res);
   res.end = function (chunk, encoding, callback) {
     if (res.statusCode === 200) {
@@ -94,11 +117,10 @@ function paymentIdentifierCacheMiddleware(req, res, next) {
       for (const [key, value] of Object.entries(res.getHeaders())) {
         if (value != null) headers[key] = String(value);
       }
-      paymentIdentifierCache.set(paymentId, {
+      paymentIdentifierCache.store(paymentId, fingerprint, {
         status: res.statusCode,
         headers,
         body: chunk ? Buffer.from(chunk) : Buffer.alloc(0),
-        cachedAt: Date.now(),
       });
       console.log(
         JSON.stringify({

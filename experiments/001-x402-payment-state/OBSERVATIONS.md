@@ -66,9 +66,23 @@ Evidence:
 Interpretation: the observed retry behavior required buyer-held identity and
 seller-side enforcement before another settlement.
 
-Boundary: the harness evaluates the same-identifier, same-request path. Its
-minimal seller cache does not implement request fingerprint conflicts. Cache
-loss, expiry, concurrency, and failure before cache insertion were not tested.
+Request binding was evaluated separately. The initial request settled, then the
+same Payment-Identifier was reused for `/resource?variant=conflict`. Seller-side
+middleware returned `409 Conflict` before another settlement path.
+
+Evidence:
+
+- purchase ID: `x402-binding-live-20260822-003`
+- original settlement transaction: [Base Sepolia transaction
+  `0x95b7...1db03`](https://sepolia.basescan.org/tx/0x95b76c8af006faa352145972109055ae35746053f703725b7263e758d071db03)
+- conflicting response: `409`
+- deterministic tests: equivalent request, material mismatch, cache hit,
+  conflict, and expiry
+
+Boundary: the guarantee lasts only while the seller retains authoritative cache
+state. After expiry, the identifier is a cache miss and normal payment
+processing resumes. Cache loss, concurrency, cross-instance coordination, and
+failure before cache insertion were not tested.
 
 ## Summary
 
@@ -79,3 +93,7 @@ evidence, delivery state, and resolution after ambiguous failure.
 Payment-Identifier changed the duplicate-payment outcome under a narrower set
 of conditions: stable buyer-held identity, an equivalent request, and retained
 seller state.
+
+Payment-Identifier identifies the logical retry. It is distinct from the
+authorization nonce for one signed transfer and the transaction hash produced
+by settlement.

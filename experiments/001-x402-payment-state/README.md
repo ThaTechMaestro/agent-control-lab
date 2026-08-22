@@ -50,23 +50,38 @@ process after deliberately leaving the purchase record without the settlement
 or resource outcome. Experimental JSONL remained available as evidence but was
 not used by the retry.
 
+A follow-up bound the identifier to normalized payment terms, HTTP method, and
+resource path. Reusing it for a different resource request returned `409
+Conflict` before another settlement path.
+
 Observed result:
 
 ```txt
 first process -> payment settles -> seller retains paid response
 fresh process -> reuses Payment-Identifier -> seller cache hit
 -> original response returned -> no second settlement path
+
+same Payment-Identifier + different request -> 409 Conflict
 ```
 
-In this run, idempotency was enforced by seller middleware. It depended on buyer
-identifier persistence and retained seller state. The evaluation covers the
-same-identifier, same-request path only.
+In these runs, retry coordination was enforced by seller-side middleware. It
+depended on buyer identifier persistence, request equivalence, and retained
+seller state. After cache expiry, normal payment processing resumes.
+
+The flow contains three distinct identifiers:
+
+```txt
+Payment-Identifier -> logical request and retries
+authorization nonce -> signed transfer authorization
+transaction hash    -> settled onchain transaction
+```
 
 ## Files
 
 - `agent.py`: Python buyer agent and test runner
 - `payment_identifier.py`: two-process Payment-Identifier evaluation
-- `tests/`: focused Payment-Identifier payload tests
+- `payment_identifier_cache.mjs`: request fingerprint and retained-response cache
+- `tests/`: focused buyer and seller control tests
 - `seller.mjs`: Express seller behind `@x402/express`
 - `mock-facilitator.mjs`: baseline unavailable facilitator
 - `proxy-facilitator.mjs`: forwards to the real facilitator, then withholds successful settlement confirmation for scenario 3

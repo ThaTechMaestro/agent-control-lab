@@ -95,11 +95,42 @@ async def retry_after_restart(purchase_id: str) -> None:
     raise RuntimeError("retry did not recover a retained paid response")
 
 
+async def retry_with_conflicting_request(purchase_id: str) -> None:
+    record = _load_identity(purchase_id)
+    conflicting_resource = f"{record['resource']}?variant=conflict"
+    response = await paid_get(
+        SCENARIO,
+        url=conflicting_resource,
+        payment_identifier=record["payment_identifier"],
+    )
+
+    if response.status_code == 409:
+        log(
+            SCENARIO,
+            "PASS",
+            {
+                "purchase_id": purchase_id,
+                "status": response.status_code,
+                "note": (
+                    "Seller rejected reuse of the Payment-Identifier for a "
+                    "different request before settlement."
+                ),
+            },
+        )
+        return
+
+    raise RuntimeError("Payment-Identifier was not bound to the original request")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--phase",
-        choices=["pay-without-persisting-result", "retry"],
+        choices=[
+            "pay-without-persisting-result",
+            "retry",
+            "retry-with-conflicting-request",
+        ],
         required=True,
     )
     parser.add_argument("--purchase-id", required=True)
@@ -107,8 +138,10 @@ def main() -> None:
 
     if args.phase == "pay-without-persisting-result":
         asyncio.run(pay_without_persisting_result(args.purchase_id))
-    else:
+    elif args.phase == "retry":
         asyncio.run(retry_after_restart(args.purchase_id))
+    else:
+        asyncio.run(retry_with_conflicting_request(args.purchase_id))
 
 
 if __name__ == "__main__":

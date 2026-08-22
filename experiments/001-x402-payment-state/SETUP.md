@@ -105,10 +105,21 @@ Expected result: `PASS`, one settlement, and
 `X-PAYMENT-IDENTIFIER-CACHE: HIT`. Keep the seller running between phases; the
 evaluation uses an in-memory seller cache. Use a new purchase ID for each run.
 
+Before the cache expires, reuse the same purchase ID for a conflicting request:
+
+```bash
+python payment_identifier.py \
+  --phase retry-with-conflicting-request \
+  --purchase-id payment-id-smoke-001
+```
+
+Expected result: `PASS` with `409 Conflict` before another settlement path.
+
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py'
+npm run test:seller
 node --check seller.mjs
 ```
 

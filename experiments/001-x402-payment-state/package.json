@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node seller.mjs",
+    "test:seller": "node --test tests/*.test.mjs",
     "mock:facilitator": "node mock-facilitator.mjs",
     "proxy:facilitator": "node proxy-facilitator.mjs"
   },
