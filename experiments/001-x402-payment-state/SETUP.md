@@ -85,6 +85,9 @@ Terminal 1:
 PAYMENT_IDENTIFIER_ENABLED=true npm start
 ```
 
+Seller advertises Payment-Identifier as required. Buyer adds an identifier only
+after receiving that declaration in `402 Payment Required`.
+
 Terminal 2, first buyer process:
 
 ```bash
@@ -109,7 +112,8 @@ Expected result: `PASS`, one settlement, and
 `X-PAYMENT-IDENTIFIER-CACHE: HIT`. Keep the seller running between phases; the
 evaluation uses an in-memory seller cache. Use a new purchase ID for each run.
 
-Before the cache expires, reuse the same purchase ID for a conflicting request:
+Before cache expires, evaluate added seller-side request binding by reusing the
+same purchase ID for a changed request URL:
 
 ```bash
 python payment_identifier.py \

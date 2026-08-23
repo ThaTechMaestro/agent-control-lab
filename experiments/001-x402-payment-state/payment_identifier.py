@@ -119,7 +119,7 @@ async def retry_with_conflicting_request(purchase_id: str) -> None:
         )
         return
 
-    raise RuntimeError("Payment-Identifier was not bound to the original request")
+    raise RuntimeError("seller did not enforce harness request binding")
 
 
 def main() -> None:

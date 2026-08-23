@@ -63,16 +63,20 @@ Retry recovery evidence:
 - retry response: `200` with `X-PAYMENT-IDENTIFIER-CACHE: HIT`
 - Base Sepolia receipt: one successful transfer of `1000` atomic USDC units
 
-Interpretation: the observed retry behavior required buyer-held identity and
-seller-side enforcement before another settlement.
+Interpretation: observed retry behavior required seller-advertised support,
+buyer-held identity, and seller-side cache enforcement before another
+settlement.
 
 The local `purchase_id` and x402 Payment-Identifier are separate. The buyer
 uses `purchase_id` to recover its durable record; only the Payment-Identifier is
 sent through the extension and used by seller-side retry enforcement.
 
-Request binding was evaluated separately. The initial request settled, then the
-same Payment-Identifier was reused for `/resource?variant=conflict`. Seller-side
-middleware returned `409 Conflict` before another settlement path.
+Additional request binding was evaluated separately. x402 Payment-Identifier
+does not natively require this check; documentation warns buyers not to reuse an
+identifier across logical requests. This harness bound identifier to request
+details. After initial request settled, same Payment-Identifier was reused for
+`/resource?variant=conflict`. Seller-side middleware returned `409 Conflict`
+before another settlement path.
 
 Request-binding evidence:
 
@@ -95,5 +99,5 @@ flow. The buyer still needed purchase permission, retry identity, settlement
 evidence, delivery state, and resolution after ambiguous failure.
 
 Payment-Identifier changed the duplicate-payment outcome under a narrower set
-of conditions: stable buyer-held identity, an equivalent request, and retained
-seller state.
+of conditions: seller-advertised support, stable buyer-held identity, and
+retained seller state. Request conflict rejection was an added harness control.
