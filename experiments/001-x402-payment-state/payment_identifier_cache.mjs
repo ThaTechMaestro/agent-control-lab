@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 
+// Additional harness control: x402 Payment-Identifier does not require request
+// fingerprint comparison or conflict rejection.
+
 function requiredString(value, field) {
   if (value === undefined || value === null || value === "") {
     throw new TypeError(`Payment payload is missing ${field}.`);

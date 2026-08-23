@@ -45,13 +45,15 @@ $0.001 USDC
 ## Retry Control Evaluation
 
 The x402 `payment-identifier` extension from `@x402/extensions` was evaluated
-against the crash-and-retry scenario. The buyer persisted one identifier before
-payment, then reused it from a fresh process without a recorded settlement or
-resource outcome.
+against the crash-and-retry scenario. Seller advertised the extension as
+required in its `402` response. Buyer persisted one identifier before payment,
+then reused it from a fresh process without a recorded settlement or resource
+outcome.
 
-A follow-up bound the identifier to normalized payment terms, HTTP method, and
-resource path. Reusing it for a different resource request returned `409
-Conflict` before another settlement path.
+Payment-Identifier itself caches by identifier and places identifier-reuse
+discipline on buyer. This harness separately adds seller-side request binding:
+identifier is bound to normalized payment terms, HTTP method, and request URL.
+Conflicting reuse returns `409 Conflict` before another settlement path.
 
 Observed result:
 
@@ -60,12 +62,13 @@ first process -> payment settles -> seller retains paid response
 fresh process -> reuses Payment-Identifier -> seller cache hit
 -> original response returned -> no second settlement path
 
-same Payment-Identifier + different request -> 409 Conflict
+added harness control:
+same Payment-Identifier + changed request details -> 409 Conflict
 ```
 
-In these runs, retry coordination was enforced by seller-side middleware. It
-depended on buyer identifier persistence, request equivalence, and retained
-seller state. After cache expiry, normal payment processing resumes.
+In these runs, retry handling began with seller advertisement and depended on
+buyer identifier persistence plus retained seller state. After cache expiry,
+normal payment processing resumes.
 
 | Identifier | Owner | Purpose |
 | --- | --- | --- |
@@ -74,8 +77,8 @@ seller state. After cache expiry, normal payment processing resumes.
 | Authorization nonce | Payment rail | Identifies one signed transfer authorization. |
 | Transaction hash | Chain | Identifies one settled transaction. |
 
-The seller binds Payment-Identifier to a request fingerprint and uses that pair
-as its cache authority.
+Request fingerprinting and conflict rejection are added by this harness; they
+are not native Payment-Identifier guarantees.
 
 ## Files
 
