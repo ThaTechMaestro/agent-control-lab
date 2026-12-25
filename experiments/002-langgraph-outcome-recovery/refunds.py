@@ -79,8 +79,23 @@ def trial(root, strategy, crash):
         attempts = db.execute("SELECT * FROM attempts ORDER BY rowid").fetchall()
     claims = (folder / "confirmed.txt").read_text().splitlines()
     assert claims == ["R1", "R2"]
+    if crash and strategy in ("local", "shared"):
+        verify_fallback(strategy, attempts, rows)
     return dict(attempts=attempts, strategy=strategy, crash=crash, graph_confirmations=claims, credits=rows,
                 outcome="PASS" if matches(rows) else "FAIL")
+
+
+def verify_fallback(strategy, attempts, rows):
+    """Check the precise failure and its control against the receiver records."""
+    local = strategy == "local"
+    expected = [
+        ("R1", "api", "api:R1" if local else "R1", 1),
+        ("R1", "console", "console:R1" if local else "R1", int(local)),
+        ("R2", "api", "api:R2" if local else "R2", 1),
+    ]
+    assert attempts == expected, (attempts, expected)
+    ids = ["R1", "R1", "R2"] if local else ["R1", "R2"]
+    assert rows == [(auth, "alice", 10000) for auth in ids], rows
 
 
 def matches(rows):
