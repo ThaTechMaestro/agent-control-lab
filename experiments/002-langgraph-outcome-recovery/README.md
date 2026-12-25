@@ -2,15 +2,21 @@
 
 A LangGraph workflow confirmed two authorized refunds of $100 each. When the worker crashed and the application retried through a different route, the simulated ledger credited the first refund twice.
 
+## Where the records diverge
+
+Alice has two separate refund authorizations, `R1` and `R2`. For each one, the graph runs a single [refund node](refunds.py#L41-L55). During the first attempt at `R1`, the worker exits after the receiver commits the credit but before the node returns.
+
+![LangGraph still has the refund node pending in graph.db while receiver.db already contains a $100 credit for R1.](workflow.svg)
+
+When the application resumes the same LangGraph thread, the checkpoint still lists `refund` as pending. The node runs again, and [the application switches from the simulated API to the console](refunds.py#L21-L39). Both routes write to the same SQLite ledger, which rejects repeated keys.
+
+## What makes a retry look new?
+
 ![After a crash, changing the first refund’s key from api:R1 to console:R1 produces three credits totaling $300. Reusing R1 produces two credits totaling $200.](recovery.svg)
 
-## Why the retry went through
+With the route in the key, the ledger accepts `console:R1` even though it already recorded `api:R1`. Keeping the key stable across routes lets the ledger recognize the retry and still accept `R2`. A third policy keyed refunds by customer and amount, which suppressed the second legitimate refund and left Alice with just $100.
 
-The first refund (`R1`) reached the ledger before the worker died. When LangGraph resumed, its checkpoint still showed the refund node as pending, so the node ran again. This time [the application switched from the API to the console](refunds.py#L21-L39).
-
-Both routes use one SQLite ledger that rejects repeated keys. With the route embedded in the key, the ledger saw `console:R1` as a new request even though it had already accepted `api:R1`. Reusing `R1` across both routes let the ledger recognize the retry while still accepting the second refund, `R2`.
-
-**Give each authorized refund its own key and carry it across every retry.** A separate control used the customer and amount as the key and paid only $100 because both legitimate refunds looked identical.
+**Test both sides of the rule.** A retry must preserve the original authorization, and a new authorization must remain distinct even when the recipient and amount match. Check the ledger for one matching credit per authorization. In this experiment the application reports success even when an insert is skipped, so its confirmations alone cannot tell you who got paid.
 
 ## Reproduce the comparison
 
@@ -27,7 +33,7 @@ Look for the two lines beginning with `Ledger credited`. The route-specific run 
 
 ## Verify the full study
 
-The [investigation](STUDY.md) traces the SQLite checkpoint writes and covers concurrent attempts, missing receipts and crashes on either side of a commit. Run the four unit tests and 23 scenarios from the same directory.
+The [investigation](STUDY.md) traces the SQLite checkpoint writes and covers concurrent attempts, missing receipts and crashes on either side of a commit. Run the six unit tests and 23 scenarios from the same directory.
 
 ```sh
 .venv/bin/python -m unittest -v

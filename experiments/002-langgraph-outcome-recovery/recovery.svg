@@ -1,36 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="460" viewBox="0 0 920 460" role="img" aria-labelledby="title desc">
-  <title id="title">Two refund authorizations, two recovery policies</title>
-  <desc id="desc">The first credit survives a crash. On retry the console uses either a new key, allowing a duplicate, or the original key, preventing it. After R2 the totals are $300 and $200.</desc>
-  <rect width="920" height="460" rx="18" fill="#101c30"/>
-  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#f3f7ff">
-    <text x="460" y="40" font-size="24" font-weight="bold">The API credits $100 for R1</text>
-    <text x="460" y="74" font-size="20" fill="#ffd290">Worker crashes before the refund node returns</text>
-    <path d="M460 89V107H236V139 M460 107H684V139" fill="none" stroke="#a8bdd7" stroke-width="2"/>
-    <path d="M229 134h14l-7 9z M677 134h14l-7 9z" fill="#a8bdd7"/>
-    <rect x="24" y="150" width="424" height="286" rx="12" fill="#202f47"/>
-    <rect x="472" y="150" width="424" height="286" rx="12" fill="#202f47"/>
-    <g font-size="22" font-weight="bold">
-      <text x="236" y="187">Key changes with the route</text>
-      <text x="684" y="187">Key stays with the refund</text>
-    </g>
-    <g font-family="Menlo, monospace" font-size="21">
-      <text x="236" y="231">api:R1 → console:R1</text>
-      <text x="684" y="231">R1 → R1</text>
-    </g>
-    <g font-size="20">
-      <text x="236" y="272" fill="#ffb5a6">Console credits R1 again</text>
-      <text x="684" y="272" fill="#80e7ce">Ledger blocks the duplicate</text>
-      <text x="236" y="305">R2 adds $100</text>
-      <text x="684" y="305">R2 adds $100</text>
-    </g>
-    <path d="M55 328H417 M503 328H865" stroke="#50627b"/>
-    <g font-size="34" font-weight="bold">
-      <text x="236" y="374" fill="#ffb5a6">$300</text>
-      <text x="684" y="374" fill="#80e7ce">$200</text>
-    </g>
-    <g font-size="19" fill="#c6d6ee">
-      <text x="236" y="409">Ledger entries  ·  R1, R1, R2</text>
-      <text x="684" y="409">Ledger entries  ·  R1, R2</text>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="534" viewBox="0 0 1040 534" role="img" aria-labelledby="title description">
+<title id="title">Same retry, different ledger entries</title>
+<desc id="description">A route-specific key admits R1 twice. A stable authorization key blocks the duplicate and admits R2.</desc>
+<defs>
+  <radialGradient id="sky" cx="30%" cy="0%" r="95%"><stop stop-color="#202044"/><stop offset="1" stop-color="#080c16"/></radialGradient>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b9c9ff" opacity=".12"/></pattern>
+  <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#242b45"/><stop offset="1" stop-color="#12192c"/></linearGradient>
+  <filter id="halo" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1040" height="534" rx="20" fill="url(#sky)"/>
+<rect width="1040" height="534" rx="20" fill="url(#grid)"/>
+<g font-family="Inter, Arial, sans-serif" fill="#f3f5ff">
+<text x="44" y="46" text-anchor="start" font-size="16" fill="#bcabff" font-weight="400" font-family="Menlo, monospace">AGENT CONTROL LAB    /    002</text>
+<text x="996" y="46" text-anchor="end" font-size="16" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">OUTCOMES   /   USD</text>
+<text x="44" y="100" text-anchor="start" font-size="34" fill="#f6f7ff" font-weight="700">Same retry, different ledger entries</text>
+<text x="328" y="161" text-anchor="middle" font-size="17" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">API  ·  R1</text>
+<text x="555" y="161" text-anchor="middle" font-size="17" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">CONSOLE  ·  R1</text>
+<text x="760" y="161" text-anchor="middle" font-size="17" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">API  ·  R2</text>
+<text x="933" y="161" text-anchor="middle" font-size="17" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">TOTAL</text>
+<path d="M44 183H996 M44 321H996 M44 459H996" fill="none" stroke="#414d69" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="44" y="249" text-anchor="start" font-size="23" fill="#f6f7ff" font-weight="700">Route key</text>
+<path d="M233 242H854" fill="none" stroke="#414d69" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="268" y="217" width="120" height="50" rx="10" fill="#171f34" stroke="#414d69"/>
+<text x="328" y="249" text-anchor="middle" font-size="20" fill="#f6f7ff" font-weight="400" font-family="Menlo, monospace">api:R1</text>
+<text x="328" y="300" text-anchor="middle" font-size="18" fill="#b3beda" font-weight="400">+$100</text>
+<rect x="472" y="217" width="166" height="50" rx="10" fill="#391f25" stroke="#ff997e"/>
+<text x="555" y="249" text-anchor="middle" font-size="20" fill="#ff997e" font-weight="400" font-family="Menlo, monospace">console:R1</text>
+<text x="555" y="300" text-anchor="middle" font-size="18" fill="#ff997e" font-weight="400">+$100 duplicate</text>
+<rect x="700" y="217" width="120" height="50" rx="10" fill="#171f34" stroke="#414d69"/>
+<text x="760" y="249" text-anchor="middle" font-size="20" fill="#f6f7ff" font-weight="400" font-family="Menlo, monospace">api:R2</text>
+<text x="760" y="300" text-anchor="middle" font-size="18" fill="#b3beda" font-weight="400">+$100</text>
+<circle cx="854" cy="242" r="12" fill="#ff997e" opacity=".6" filter="url(#halo)"/><circle cx="854" cy="242" r="8" fill="#0c1121" stroke="#ff997e" stroke-width="3"/>
+<text x="934" y="253" text-anchor="middle" font-size="36" fill="#ff997e" font-weight="700">$300</text>
+<text x="44" y="387" text-anchor="start" font-size="23" fill="#f6f7ff" font-weight="700">Refund key</text>
+<path d="M233 380H854" fill="none" stroke="#414d69" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="268" y="355" width="120" height="50" rx="10" fill="#171f34" stroke="#414d69"/>
+<text x="328" y="387" text-anchor="middle" font-size="20" fill="#f6f7ff" font-weight="400" font-family="Menlo, monospace">R1</text>
+<text x="328" y="438" text-anchor="middle" font-size="18" fill="#b3beda" font-weight="400">+$100</text>
+<rect x="472" y="355" width="166" height="50" rx="10" fill="#10302f" stroke="#65ead1"/>
+<text x="555" y="387" text-anchor="middle" font-size="20" fill="#65ead1" font-weight="400" font-family="Menlo, monospace">R1</text>
+<text x="555" y="438" text-anchor="middle" font-size="18" fill="#65ead1" font-weight="400">$0 duplicate blocked</text>
+<rect x="700" y="355" width="120" height="50" rx="10" fill="#171f34" stroke="#414d69"/>
+<text x="760" y="387" text-anchor="middle" font-size="20" fill="#f6f7ff" font-weight="400" font-family="Menlo, monospace">R2</text>
+<text x="760" y="438" text-anchor="middle" font-size="18" fill="#b3beda" font-weight="400">+$100</text>
+<circle cx="854" cy="380" r="12" fill="#65ead1" opacity=".6" filter="url(#halo)"/><circle cx="854" cy="380" r="8" fill="#0c1121" stroke="#65ead1" stroke-width="3"/>
+<text x="934" y="391" text-anchor="middle" font-size="36" fill="#65ead1" font-weight="700">$200</text>
+<path d="M430 186V456" fill="none" stroke="#ff997e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 7"/>
+<circle cx="430" cy="321" r="12" fill="#ff997e" opacity=".6" filter="url(#halo)"/><circle cx="430" cy="321" r="8" fill="#0c1121" stroke="#ff997e" stroke-width="3"/>
+<text x="44" y="505" text-anchor="start" font-size="20" fill="#ff997e" font-weight="400">Worker exits after the first credit</text>
+<path d="M350 498H417Q430 498 430 485V456" fill="none" stroke="#ff997e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="996" y="505" text-anchor="end" font-size="19" fill="#b3beda" font-weight="400">Both runs report R1 and R2 confirmed</text>
+</g>
 </svg>

@@ -1,6 +1,6 @@
 # What survives between a credit and a checkpoint?
 
-The receiver commits a credit. The worker exits before the node returns. On restart, what evidence allows the application to decide whether another attempt is safe?
+The receiver commits a simulated credit. The worker exits before the node returns. On restart, what evidence allows the application to decide whether another attempt is safe?
 
 ## Observe the gap
 
@@ -28,7 +28,7 @@ R1 and R2 independently authorize Alice to receive $100 each. R1 is interrupted 
 | Route plus authorization, fallback | R1, R2 | R1, R1, R2 |
 | Authorization shared across routes, fallback | R1, R2 | R1, R2 |
 
-In the last two interrupted runs the script uses an API-style insert, then a console-style insert for recovery. Both are local SQL adapters to one ledger. The route names and decision to switch are scripted. The same three attempts occur in each run. A route-specific key admits the second R1. A shared key collides with the first R1 while allowing R2. The amount key suppresses R2 even without a crash. The demo deliberately treats a conflict as confirmation, exposing the risk of that assumption.
+In the last two interrupted runs the script uses an API-style insert, then a console-style insert for recovery. Both are local SQL adapters to one ledger. The route names and decision to switch are scripted. Both runs attempt R1 via API, R1 via console and R2 via API. The application supplies the token and the ledger enforces uniqueness. LangGraph supplies the saved state. A route-specific key admits the second R1. A shared key collides with the first R1 while allowing R2. The amount key suppresses R2 even without a crash. The demo deliberately treats a conflict as confirmation. The shared key works here because both routes consult one ledger. Two providers with independent key stores could each accept R1.
 
 ## Challenge the explanation
 
