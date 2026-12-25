@@ -1,47 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="610" viewBox="0 0 1040 610" role="img" aria-labelledby="title description">
-<title id="title">One refund node, two independent records</title>
-<desc id="description">The ledger commits R1 before the worker exits. The graph checkpoint still schedules the refund node.</desc>
-<defs>
-  <radialGradient id="sky" cx="30%" cy="0%" r="95%"><stop stop-color="#202044"/><stop offset="1" stop-color="#080c16"/></radialGradient>
-  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b9c9ff" opacity=".12"/></pattern>
-  <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#242b45"/><stop offset="1" stop-color="#12192c"/></linearGradient>
-  <filter id="halo" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="9"/></filter>
-</defs>
-<rect width="1040" height="610" rx="20" fill="url(#sky)"/>
-<rect width="1040" height="610" rx="20" fill="url(#grid)"/>
-<g font-family="Inter, Arial, sans-serif" fill="#f3f5ff">
-<text x="44" y="46" text-anchor="start" font-size="16" fill="#bcabff" font-weight="400" font-family="Menlo, monospace">AGENT CONTROL LAB    /    002</text>
-<text x="996" y="46" text-anchor="end" font-size="16" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">WORKFLOW   /   R1</text>
-<text x="44" y="100" text-anchor="start" font-size="34" fill="#f6f7ff" font-weight="700">One refund node, two independent records</text>
-<rect x="44" y="138" width="952" height="174" rx="15" fill="#11172a" stroke="#414d69"/>
-<text x="70" y="174" text-anchor="start" font-size="17" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">LANGGRAPH    /    thread R1</text>
-<rect x="75" y="207" width="132" height="54" rx="27" fill="url(#panel)" stroke="#414d69"/>
-<text x="141" y="241" text-anchor="middle" font-size="20" fill="#f6f7ff" font-weight="400" font-family="Menlo, monospace">START</text>
-<rect x="835" y="207" width="132" height="54" rx="27" fill="url(#panel)" stroke="#414d69"/>
-<text x="901" y="241" text-anchor="middle" font-size="20" fill="#f6f7ff" font-weight="400" font-family="Menlo, monospace">END</text>
-<path d="M207 234H324m-10 -7 10 7 -10 7" fill="none" stroke="#bcabff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M716 234H835" fill="none" stroke="#b3beda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<text x="775" y="210" text-anchor="middle" font-size="17" fill="#b3beda" font-weight="400">on return</text>
-<path d="M825 227l10 7 -10 7" fill="none" stroke="#b3beda" stroke-width="2"/>
-<rect x="324" y="161" width="392" height="128" rx="15" fill="#292449" stroke="#bcabff"/>
-<text x="520" y="197" text-anchor="middle" font-size="24" fill="#f6f7ff" font-weight="400" font-family="Menlo, monospace">refund(state)</text>
-<text x="520" y="233" text-anchor="middle" font-size="20" fill="#bcabff" font-weight="400">First attempt  ·  API</text>
-<text x="520" y="264" text-anchor="middle" font-size="20" fill="#65ead1" font-weight="400">Resumed attempt  ·  Console</text>
-<path d="M266 409V361Q266 345 282 345H391Q407 345 407 329V289m-7 10 7 -10 7 10" fill="none" stroke="#bcabff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<path d="M633 289V329Q633 345 649 345H758Q774 345 774 361V409m-7 -10 7 10 7 -10" fill="none" stroke="#65ead1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
-<text x="245" y="381" text-anchor="end" font-size="19" fill="#bcabff" font-weight="400">Resume R1</text>
-<text x="794" y="381" text-anchor="start" font-size="19" fill="#65ead1" font-weight="400">Commit credit</text>
-<rect x="44" y="410" width="444" height="134" rx="15" fill="url(#panel)" stroke="#414d69"/>
-<g transform="translate(76 449)" stroke="#bcabff" stroke-width="2" fill="#161c31"><path d="M0 0v42a24 9 0 0 0 48 0V0"/><ellipse cx="24" cy="0" rx="24" ry="9"/><path d="M0 14a24 9 0 0 0 48 0M0 28a24 9 0 0 0 48 0"/></g>
-<text x="150" y="445" text-anchor="start" font-size="18" fill="#bcabff" font-weight="400" font-family="Menlo, monospace">graph.db</text>
-<text x="150" y="483" text-anchor="start" font-size="26" fill="#f6f7ff" font-weight="700">Refund pending</text>
-<text x="150" y="517" text-anchor="start" font-size="18" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">confirmed = false</text>
-<rect x="552" y="410" width="444" height="134" rx="15" fill="url(#panel)" stroke="#414d69"/>
-<g transform="translate(584 449)" stroke="#65ead1" stroke-width="2" fill="#161c31"><path d="M0 0v42a24 9 0 0 0 48 0V0"/><ellipse cx="24" cy="0" rx="24" ry="9"/><path d="M0 14a24 9 0 0 0 48 0M0 28a24 9 0 0 0 48 0"/></g>
-<text x="658" y="445" text-anchor="start" font-size="18" fill="#65ead1" font-weight="400" font-family="Menlo, monospace">receiver.db</text>
-<text x="658" y="483" text-anchor="start" font-size="26" fill="#f6f7ff" font-weight="700">$100 credited</text>
-<text x="658" y="517" text-anchor="start" font-size="18" fill="#b3beda" font-weight="400" font-family="Menlo, monospace">authorization = R1</text>
-<circle cx="58" cy="578" r="12" fill="#ff997e" opacity=".6" filter="url(#halo)"/><circle cx="58" cy="578" r="8" fill="#0c1121" stroke="#ff997e" stroke-width="3"/>
-<text x="82" y="585" text-anchor="start" font-size="21" fill="#ff997e" font-weight="400">The worker exits after the credit commits and before the node returns.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="468" viewBox="0 0 960 468">
+<title>R1 is pending in the checkpoint and credited in the ledger</title>
+<rect width="960" height="468" fill="#141617"/>
+<g font-family="Arial, sans-serif" text-anchor="middle" fill="#f3f1e9" font-size="23">
+<text x="146" y="49">Checkpoint</text><text x="480" y="49">LangGraph worker</text><text x="814" y="49">Ledger</text>
+<g fill="#a5a8a5" font-family="Menlo,monospace" font-size="16">
+<text x="146" y="77">graph.db</text><text x="480" y="77">refund(R1)</text><text x="814" y="77">receiver.db</text>
 </g>
-</svg>
+<path d="M146 98V430M814 98V430M480 98V249M480 306V430" stroke="#525754" fill="none" stroke-width="1.5"/>
+<g fill="none" stroke="#e5e6db" stroke-width="2">
+<path d="M480 149H146l10 -6m-10 6 10 6 M480 222H814l-10 -6m10 6 -10 6 M146 350H480l-10 -6m10 6 -10 6 M480 418H814l-10 -6m10 6 -10 6"/>
+</g>
+<g font-size="20">
+<text x="313" y="134">Save pending refund</text>
+<text x="647" y="207">API credits $100</text>
+<text x="313" y="335">Resume pending refund</text>
+<text x="647" y="403">Console retries R1</text>
+</g>
+<path d="M51 275H909" stroke="#e7a477" stroke-dasharray="4 6"/>
+<rect x="295" y="254" width="370" height="42" fill="#141617"/>
+<text x="480" y="282" font-size="20" fill="#ffb987">Worker exits before returning</text>
+</g></svg>
