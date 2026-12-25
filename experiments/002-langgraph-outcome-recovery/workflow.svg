@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="468" viewBox="0 0 960 468">
+<title>R1 is pending in the checkpoint and credited in the ledger</title>
+<rect width="960" height="468" fill="#141617"/>
+<g font-family="Arial, sans-serif" text-anchor="middle" fill="#f3f1e9" font-size="23">
+<text x="146" y="49">Checkpoint</text><text x="480" y="49">LangGraph worker</text><text x="814" y="49">Ledger</text>
+<g fill="#a5a8a5" font-family="Menlo,monospace" font-size="16">
+<text x="146" y="77">graph.db</text><text x="480" y="77">refund(R1)</text><text x="814" y="77">receiver.db</text>
+</g>
+<path d="M146 98V430M814 98V430M480 98V249M480 306V430" stroke="#525754" fill="none" stroke-width="1.5"/>
+<g fill="none" stroke="#e5e6db" stroke-width="2">
+<path d="M480 149H146l10 -6m-10 6 10 6 M480 222H814l-10 -6m10 6 -10 6 M146 350H480l-10 -6m10 6 -10 6 M480 418H814l-10 -6m10 6 -10 6"/>
+</g>
+<g font-size="20">
+<text x="313" y="134">Save pending refund</text>
+<text x="647" y="207">API credits $100</text>
+<text x="313" y="335">Resume pending refund</text>
+<text x="647" y="403">Console retries R1</text>
+</g>
+<path d="M51 275H909" stroke="#e7a477" stroke-dasharray="4 6"/>
+<rect x="295" y="254" width="370" height="42" fill="#141617"/>
+<text x="480" y="282" font-size="20" fill="#ffb987">Worker exits before returning</text>
+</g></svg>

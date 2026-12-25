@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="342" viewBox="0 0 960 342">
+<title>Each block is a $100 credit. Only the authorization key gives both refunds exactly once.</title>
+<defs><pattern id="repeat" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ffc093"/><path d="M0 8L8 0" stroke="#db996a" stroke-width="1.5"/></pattern></defs>
+<rect width="960" height="342" fill="#141617"/>
+<g font-family="Arial,sans-serif" font-size="21" fill="#f2f1e9">
+<g fill="#afb2af" font-size="18"><text x="40" y="44">Key used by the ledger</text><text x="326" y="44">Credits · $100 each</text><text x="914" y="44" text-anchor="end">Paid</text></g>
+<path d="M40 65H920" stroke="#494d49"/>
+<text x="40" y="122">Route + authorization</text>
+<text x="40" y="191">Customer + amount</text>
+<text x="40" y="260">Authorization</text>
+<path fill="#e1e3dc" d="M326 92h151v46H326zM326 161h151v46H326zM326 230h151v46H326z"/>
+<path fill="#99cfc1" d="M636 92h151v46H636zM481 230h151v46H481z"/>
+<rect x="481" y="92" width="151" height="46" fill="url(#repeat)"/>
+<g text-anchor="middle" fill="#141617" font-family="Menlo,monospace" font-size="18">
+<text x="401" y="121">R1</text><text x="556" y="121">R1 again</text><text x="711" y="121">R2</text>
+<text x="401" y="190">R1</text><text x="401" y="259">R1</text><text x="556" y="259">R2</text></g>
+<g font-size="23" text-anchor="end"><text x="914" y="123">$300</text><text x="914" y="192">$100</text><text x="914" y="261">$200</text></g>
+<text x="493" y="191" font-size="18" fill="#ffb987">R2 suppressed</text>
+<path d="M634 78V293" stroke="#979d99" stroke-dasharray="3 5"/>
+<text x="634" y="320" text-anchor="middle" font-size="17" fill="#afb2af">$200 authorized</text>
+</g></svg>
