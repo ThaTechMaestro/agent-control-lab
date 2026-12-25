@@ -1,0 +1,719 @@
+{
+  "python": "3.12.7",
+  "system": "Darwin",
+  "sqlite": "3.54.1",
+  "langgraph": "1.2.5",
+  "langgraph-checkpoint": "4.1.1",
+  "langgraph-checkpoint-sqlite": "3.1.0",
+  "append": [
+    {
+      "states": [
+        {
+          "phase": "normal",
+          "exit": 0,
+          "lines": [
+            "ABC"
+          ],
+          "checkpoints": 3,
+          "channels": [
+            "done"
+          ],
+          "done": true,
+          "pending_writes": []
+        }
+      ],
+      "trace": [
+        {
+          "phase": "normal",
+          "event": "commit",
+          "tables": [
+            "checkpoints"
+          ]
+        },
+        {
+          "phase": "normal",
+          "event": "commit",
+          "tables": [
+            "writes",
+            "writes"
+          ]
+        },
+        {
+          "phase": "normal",
+          "event": "commit",
+          "tables": [
+            "checkpoints"
+          ]
+        },
+        {
+          "phase": "normal",
+          "event": "file_closed"
+        },
+        {
+          "phase": "normal",
+          "event": "commit",
+          "tables": [
+            "writes"
+          ]
+        },
+        {
+          "phase": "normal",
+          "event": "commit",
+          "tables": [
+            "checkpoints"
+          ]
+        }
+      ]
+    },
+    {
+      "states": [
+        {
+          "phase": "kill",
+          "exit": -9,
+          "lines": [
+            "ABC"
+          ],
+          "checkpoints": 2,
+          "channels": [
+            "branch:to:append",
+            "done"
+          ],
+          "done": false,
+          "pending_writes": []
+        },
+        {
+          "phase": "resume",
+          "exit": 0,
+          "lines": [
+            "ABC",
+            "ABC"
+          ],
+          "checkpoints": 3,
+          "channels": [
+            "done"
+          ],
+          "done": true,
+          "pending_writes": []
+        }
+      ],
+      "trace": [
+        {
+          "phase": "kill",
+          "event": "commit",
+          "tables": [
+            "checkpoints"
+          ]
+        },
+        {
+          "phase": "kill",
+          "event": "commit",
+          "tables": [
+            "writes",
+            "writes"
+          ]
+        },
+        {
+          "phase": "kill",
+          "event": "commit",
+          "tables": [
+            "checkpoints"
+          ]
+        },
+        {
+          "phase": "kill",
+          "event": "file_closed"
+        },
+        {
+          "phase": "resume",
+          "event": "file_closed"
+        },
+        {
+          "phase": "resume",
+          "event": "commit",
+          "tables": [
+            "writes"
+          ]
+        },
+        {
+          "phase": "resume",
+          "event": "commit",
+          "tables": [
+            "checkpoints"
+          ]
+        }
+      ]
+    }
+  ],
+  "refunds": [
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          null,
+          1
+        ],
+        [
+          "R2",
+          "api",
+          null,
+          1
+        ]
+      ],
+      "strategy": "none",
+      "crash": false,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "alice:10000",
+          1
+        ],
+        [
+          "R2",
+          "api",
+          "alice:10000",
+          0
+        ]
+      ],
+      "strategy": "amount",
+      "crash": false,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "FAIL"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "R1",
+          1
+        ],
+        [
+          "R2",
+          "api",
+          "R2",
+          1
+        ]
+      ],
+      "strategy": "authorization",
+      "crash": false,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "api:R1",
+          1
+        ],
+        [
+          "R2",
+          "api",
+          "api:R2",
+          1
+        ]
+      ],
+      "strategy": "local",
+      "crash": false,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "R1",
+          1
+        ],
+        [
+          "R2",
+          "api",
+          "R2",
+          1
+        ]
+      ],
+      "strategy": "shared",
+      "crash": false,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          null,
+          1
+        ],
+        [
+          "R1",
+          "api",
+          null,
+          1
+        ],
+        [
+          "R2",
+          "api",
+          null,
+          1
+        ]
+      ],
+      "strategy": "none",
+      "crash": true,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "FAIL"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "alice:10000",
+          1
+        ],
+        [
+          "R1",
+          "api",
+          "alice:10000",
+          0
+        ],
+        [
+          "R2",
+          "api",
+          "alice:10000",
+          0
+        ]
+      ],
+      "strategy": "amount",
+      "crash": true,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "FAIL"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "R1",
+          1
+        ],
+        [
+          "R1",
+          "api",
+          "R1",
+          0
+        ],
+        [
+          "R2",
+          "api",
+          "R2",
+          1
+        ]
+      ],
+      "strategy": "authorization",
+      "crash": true,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "api:R1",
+          1
+        ],
+        [
+          "R1",
+          "console",
+          "console:R1",
+          1
+        ],
+        [
+          "R2",
+          "api",
+          "api:R2",
+          1
+        ]
+      ],
+      "strategy": "local",
+      "crash": true,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "FAIL"
+    },
+    {
+      "attempts": [
+        [
+          "R1",
+          "api",
+          "R1",
+          1
+        ],
+        [
+          "R1",
+          "console",
+          "R1",
+          0
+        ],
+        [
+          "R2",
+          "api",
+          "R2",
+          1
+        ]
+      ],
+      "strategy": "shared",
+      "crash": true,
+      "graph_confirmations": [
+        "R1",
+        "R2"
+      ],
+      "credits": [
+        [
+          "R1",
+          "alice",
+          10000
+        ],
+        [
+          "R2",
+          "alice",
+          10000
+        ]
+      ],
+      "outcome": "PASS"
+    }
+  ],
+  "single": [
+    {
+      "strategy": "read_credit",
+      "interruption": "after",
+      "credits_before_resume": 1,
+      "reports": [
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": true
+    },
+    {
+      "strategy": "read_credit",
+      "interruption": "race",
+      "credits_before_resume": null,
+      "reports": [
+        "confirmed",
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ],
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": false
+    },
+    {
+      "strategy": "check",
+      "interruption": "gap",
+      "credits_before_resume": 1,
+      "reports": [
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ],
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": false
+    },
+    {
+      "strategy": "check",
+      "interruption": "race",
+      "credits_before_resume": null,
+      "reports": [
+        "confirmed",
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ],
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": false
+    },
+    {
+      "strategy": "atomic",
+      "interruption": "gap",
+      "credits_before_resume": 0,
+      "reports": [
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": true
+    },
+    {
+      "strategy": "atomic",
+      "interruption": "after",
+      "credits_before_resume": 1,
+      "reports": [
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": true
+    },
+    {
+      "strategy": "key",
+      "interruption": "after",
+      "credits_before_resume": 1,
+      "reports": [
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": true
+    },
+    {
+      "strategy": "key",
+      "interruption": "race",
+      "credits_before_resume": null,
+      "reports": [
+        "confirmed",
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": true
+    },
+    {
+      "strategy": "receipt",
+      "interruption": "after",
+      "credits_before_resume": 1,
+      "reports": [
+        "confirmed"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": true
+    },
+    {
+      "strategy": "blind",
+      "interruption": "after",
+      "credits_before_resume": 1,
+      "reports": [
+        "needs_review"
+      ],
+      "receiver_credits": [
+        [
+          "R1",
+          "Alice",
+          10000
+        ]
+      ],
+      "exactly_one": true
+    },
+    {
+      "strategy": "blind",
+      "interruption": "before",
+      "credits_before_resume": 0,
+      "reports": [
+        "needs_review"
+      ],
+      "receiver_credits": [],
+      "exactly_one": false
+    }
+  ]
+}
