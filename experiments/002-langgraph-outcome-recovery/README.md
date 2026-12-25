@@ -1,52 +1,48 @@
-# When the refund lands before the checkpoint
+# How two $100 refunds became $300
 
-A LangGraph workflow confirmed two $100 refunds. Depending on the recovery policy, Alice received $100, $200 or $300 in a simulated ledger. The question for a reviewer is whether each authorization produced exactly one matching credit, even when the retry changed routes.
+A LangGraph workflow confirmed two authorized refunds of $100 each. When the worker crashed and the application retried through a different route, the simulated ledger credited the first refund twice.
 
-## Where the duplicate appears
+![After a crash, changing the first refund’s key from api:R1 to console:R1 produces three credits totaling $300. Reusing R1 produces two credits totaling $200.](recovery.svg)
 
-R1 and R2 authorize separate refunds to Alice. The first R1 credit commits. We terminate the worker before the refund node returns. On resume LangGraph schedules that node again. Our code switches from a simulated API to a simulated console. Both write to one SQLite ledger.
+## Why the retry went through
 
-| Attempt | Route-specific key | Shared authorization key |
-| --- | --- | --- |
-| First R1 via API | `api:R1` credited | `R1` credited |
-| Recovered R1 via console | **`console:R1` credited again** | `R1` suppressed |
-| New R2 via API | `api:R2` credited | `R2` credited |
-| Total | $300 | $200 |
+The first refund (`R1`) reached the ledger before the worker died. When LangGraph resumed, its checkpoint still showed the refund node as pending, so the node ran again. This time [the application switched from the API to the console](refunds.py#L21-L39).
 
-Both runs report R1 and R2 confirmed. The receiver enforces uniqueness on the key it receives. Changing the route changes the first policy’s key, so the second insert succeeds. Using the customer and amount as the key goes too far and suppresses R2 in a separate control.
+Both routes use one SQLite ledger that rejects repeated keys. With the route embedded in the key, the ledger saw `console:R1` as a new request even though it had already accepted `api:R1`. Reusing `R1` across both routes let the ledger recognize the retry while still accepting the second refund, `R2`.
 
-The fallback is scripted in [refunds.py](refunds.py#L21-L39). This tests an application policy under LangGraph recovery. It says nothing about how often a model would pick a fallback. The shared-key result assumes one receiver with a unique constraint and fixed authorization details.
+**Give each authorized refund its own key and carry it across every retry.** A separate control used the customer and amount as the key and paid only $100 because both legitimate refunds looked identical.
 
-## Reproduce
+## Reproduce the comparison
 
-Use Python 3.12 on macOS or Linux with SQLite and SIGKILL. Tested on macOS. From the repository root, run the commands below. Installation needs package access. The experiments use temporary local files, simulated credits and child processes. No credentials, model or external service are required.
+From the repository root, use Python 3.12 on macOS or Linux. The experiment runs locally with simulated credits and a scripted route change, so you need no model or payment credentials.
 
 ```sh
 cd experiments/002-langgraph-outcome-recovery
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pip check
 .venv/bin/python compare.py
 ```
 
-Expect ledger entries R1, R1, R2 followed by R1, R2. Run the full study from the same directory with
+Look for the two lines beginning with `Ledger credited`. The route-specific run shows `['R1', 'R1', 'R2']` and the shared-key run shows `['R1', 'R2']`, even though both report the same graph confirmations.
+
+## Verify the full study
+
+The [investigation](STUDY.md) traces the SQLite checkpoint writes and covers concurrent attempts, missing receipts and crashes on either side of a commit. Run the four unit tests and 23 scenarios from the same directory.
 
 ```sh
 .venv/bin/python -m unittest -v
 .venv/bin/python run.py
 ```
 
-A successful invocation exits zero after 23 scenarios. A printed FAIL means a predicted business violation occurred. Any unexpected result should stop the runner with a traceback. Use the exit status before trusting results.json, which is replaced only at the end of a run. Run in a fresh directory to avoid stale reports. Keep assertions enabled.
+A printed `FAIL` marks a predicted business violation. Check that the runner exits with status zero before comparing the new `results.json` with [the reference run](reference.json). Under `refunds`, compare `attempts`, `credits` and `graph_confirmations` for the `local` and `shared` cases with `crash` set to `true`.
 
-## Read the evidence
+<details>
+<summary>Independent review and counterexample</summary>
 
-1. Open [reference.json](reference.json) alongside your results.json. Under append, inspect the kill snapshot before the resume snapshot. The file already contains ABC. The saved graph still schedules append.
-2. Under refunds, compare local and shared with crash true. Each attempts row contains authorization, route, key and whether a credit was applied. Each credits row contains authorization, customer and cents. Compare those rows with graph_confirmations.
-3. Under single, compare the two blind cases. The application returned the same answer in two different worlds. The experimenter can inspect a ledger that this recovery policy never reads.
-4. See [the investigation](STUDY.md) for what the evidence supports. Platform metadata and trace timing can vary. Compare effects and decisions first.
+The reference run used macOS and Python 3.12.7. The tests terminate child processes deliberately, including one with SIGKILL. Keep Python assertions enabled.
 
-## Independent review
+To challenge the shared-key result, change the `shared` value in [refunds.py](refunds.py#L25) from `auth` to `f"{route}:{auth}"` in a disposable copy. Run `compare.py` again. The second run should now credit R1 twice and fail its assertion.
 
-Please send the Git commit (git rev-parse HEAD), OS, Python version, command exit status and results.json or the first failing assertion. Redact personal paths. Which authorization was duplicated or suppressed? Can you change one assumption that makes the shared-key case fail? A clean reproduction and a counterexample are both useful.
+When reporting a discrepancy, include the commit from `git rev-parse HEAD`, OS, Python version, exit status and the first failing assertion or results file. Redact personal paths.
 
-For a quick challenge in a disposable copy, change the shared token in refunds.py from auth to f"{route}:{auth}". The resumed shared case should now fail the ledger assertion. No changes to the expected rows are needed.
+</details>

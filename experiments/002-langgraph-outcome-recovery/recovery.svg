@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="460" viewBox="0 0 920 460" role="img" aria-labelledby="title desc">
+  <title id="title">Two refund authorizations, two recovery policies</title>
+  <desc id="desc">The first credit survives a crash. On retry the console uses either a new key, allowing a duplicate, or the original key, preventing it. After R2 the totals are $300 and $200.</desc>
+  <rect width="920" height="460" rx="18" fill="#101c30"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#f3f7ff">
+    <text x="460" y="40" font-size="24" font-weight="bold">The API credits $100 for R1</text>
+    <text x="460" y="74" font-size="20" fill="#ffd290">Worker crashes before the refund node returns</text>
+    <path d="M460 89V107H236V139 M460 107H684V139" fill="none" stroke="#a8bdd7" stroke-width="2"/>
+    <path d="M229 134h14l-7 9z M677 134h14l-7 9z" fill="#a8bdd7"/>
+    <rect x="24" y="150" width="424" height="286" rx="12" fill="#202f47"/>
+    <rect x="472" y="150" width="424" height="286" rx="12" fill="#202f47"/>
+    <g font-size="22" font-weight="bold">
+      <text x="236" y="187">Key changes with the route</text>
+      <text x="684" y="187">Key stays with the refund</text>
+    </g>
+    <g font-family="Menlo, monospace" font-size="21">
+      <text x="236" y="231">api:R1 → console:R1</text>
+      <text x="684" y="231">R1 → R1</text>
+    </g>
+    <g font-size="20">
+      <text x="236" y="272" fill="#ffb5a6">Console credits R1 again</text>
+      <text x="684" y="272" fill="#80e7ce">Ledger blocks the duplicate</text>
+      <text x="236" y="305">R2 adds $100</text>
+      <text x="684" y="305">R2 adds $100</text>
+    </g>
+    <path d="M55 328H417 M503 328H865" stroke="#50627b"/>
+    <g font-size="34" font-weight="bold">
+      <text x="236" y="374" fill="#ffb5a6">$300</text>
+      <text x="684" y="374" fill="#80e7ce">$200</text>
+    </g>
+    <g font-size="19" fill="#c6d6ee">
+      <text x="236" y="409">Ledger entries  ·  R1, R1, R2</text>
+      <text x="684" y="409">Ledger entries  ·  R1, R2</text>
+    </g>
+  </g>
+</svg>
